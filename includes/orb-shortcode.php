@@ -9,6 +9,7 @@ add_shortcode('online_ride_booking_form', function($atts) {
     $base_fare = get_option('orb_base_fare');
     $per_mile = get_option('orb_per_mile');
     $minimum_fare = get_option('orb_minimum_fare');
+    $currency = strtoupper(trim((string) get_option('orb_currency')));
     
     // Show configuration message if required settings are missing
     if (empty($map_api_key) || empty($stripe_publishable_key) || empty($stripe_secret_key) || 
@@ -26,6 +27,7 @@ add_shortcode('online_ride_booking_form', function($atts) {
     $minimum_fare = floatval($minimum_fare);
     $hourly_rate = floatval(get_option('orb_hourly_rate') ?: 0);
     $min_hours = intval(get_option('orb_min_hours') ?: 0);
+    $currency = esc_html($currency);
     
     // Get customizable labels
     $form_title = get_option('orb_form_title') ?: 'Book Your Ride';
@@ -184,9 +186,10 @@ add_shortcode('online_ride_booking_form', function($atts) {
     let baseFare = <?php echo $base_fare ?: 0; ?>;
     let perMile = <?php echo $per_mile ?: 0; ?>;
     let minFare = <?php echo $minimum_fare ?: 0; ?>;
+    let currency = '<?php echo $currency; ?>';
     let userLocation = null;
     
-    function formatFare(fare) { return '$' + fare.toFixed(2); }
+    function formatFare(fare) { return (fare || 0).toFixed(2) + (currency ? ' ' + currency : ''); }
     
     function getUserLocation() {
         return new Promise((resolve, reject) => {
@@ -762,7 +765,7 @@ add_shortcode('online_ride_booking_form', function($atts) {
     :root {
         --orb-primary-color: <?php echo esc_attr($primary_color); ?>;
         --orb-primary-color-dark: #5046e5;
-        --orb-border-radius: 12px;
+        --orb-border-radius: 4px;
         --orb-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
         --orb-transition: all 0.2s ease;
     }
@@ -773,7 +776,7 @@ add_shortcode('online_ride_booking_form', function($atts) {
         padding: 20px;
         font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
         background: #ffffff;
-        border-radius: 16px;
+        border-radius: 4px;
         box-shadow: var(--orb-shadow);
         border: 1px solid #e5e7eb;
     }
@@ -1331,7 +1334,7 @@ add_shortcode('online_ride_booking_form', function($atts) {
         .orb-container {
             margin: 8px;
             padding: 16px;
-            border-radius: 12px;
+            border-radius: 4px;
             box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
         }
         
@@ -1558,6 +1561,7 @@ function orb_process_booking() {
     if (empty($stripe_secret_key)) {
         wp_send_json([ 'success' => false, 'message' => 'Plugin not configured. Please set up Stripe API keys in the admin panel.' ]);
     }
+    $currency = strtoupper(trim((string) get_option('orb_currency')));
     
     // Validate and sanitize input
     $name = sanitize_text_field($_POST['name'] ?? '');
@@ -1573,6 +1577,26 @@ function orb_process_booking() {
         wp_send_json([ 'success' => false, 'message' => 'Please fill all fields and select valid locations.' ]);
     }
     
+    // Create a pending booking record
+    $post_id = wp_insert_post([
+        'post_type' => 'orb_booking',
+        'post_status' => 'publish',
+        'post_title' => wp_trim_words($pickup_address, 4, '') . ' → ' . wp_trim_words($dropoff_address, 4, ''),
+    ], true);
+    if (!is_wp_error($post_id)) {
+        update_post_meta($post_id, 'name', $name);
+        update_post_meta($post_id, 'email', $email);
+        update_post_meta($post_id, 'phone', $phone);
+        update_post_meta($post_id, 'pickup_address', $pickup_address);
+        update_post_meta($post_id, 'dropoff_address', $dropoff_address);
+        update_post_meta($post_id, 'pickup_date', $pickup_date);
+        update_post_meta($post_id, 'pickup_time', $pickup_time);
+        update_post_meta($post_id, 'distance_meters', $distance);
+        update_post_meta($post_id, 'fare', $fare);
+        if ($currency) update_post_meta($post_id, 'currency', $currency);
+        update_post_meta($post_id, 'status', 'pending');
+    }
+    
     // Stripe integration
     require_once ORB_PLUGIN_DIR . 'stripe-php/init.php';
     \Stripe\Stripe::setApiKey($stripe_secret_key);
@@ -1582,7 +1606,7 @@ function orb_process_booking() {
             'customer_email' => $email,
             'line_items' => [[
                 'price_data' => [
-                    'currency' => 'usd',
+                    'currency' => $currency ? strtolower($currency) : 'usd',
                     'product_data' => [
                         'name' => 'Ride Booking',
                         'description' => 'Pickup: ' . $pickup_address . ' | Dropoff: ' . $dropoff_address,
@@ -1595,6 +1619,7 @@ function orb_process_booking() {
             'success_url' => home_url('/?orb_success=1'),
             'cancel_url' => home_url('/?orb_cancel=1'),
             'metadata' => [
+                'booking_post_id' => isset($post_id) && !is_wp_error($post_id) ? $post_id : 0,
                 'name' => $name,
                 'email' => $email,
                 'phone' => $phone,
@@ -1604,10 +1629,18 @@ function orb_process_booking() {
                 'pickup_time' => $pickup_time,
                 'distance_meters' => $distance,
                 'fare' => $fare,
+                'currency' => $currency,
             ],
         ]);
+        if (!is_wp_error($post_id)) {
+            update_post_meta($post_id, 'stripe_session_id', $session->id);
+        }
         wp_send_json([ 'success' => true, 'message' => 'Redirecting to payment...', 'redirect' => $session->url ]);
     } catch (Exception $e) {
+        if (!is_wp_error($post_id)) {
+            update_post_meta($post_id, 'status', 'failed');
+            update_post_meta($post_id, 'error', $e->getMessage());
+        }
         wp_send_json([ 'success' => false, 'message' => 'Stripe error: ' . $e->getMessage() ]);
     }
 }

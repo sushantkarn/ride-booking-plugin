@@ -12,6 +12,15 @@ add_action('admin_menu', function() {
         'dashicons-location-alt',
         56
     );
+    // Explicit Settings submenu so users can access settings directly
+    add_submenu_page(
+        'orb-settings',
+        'Settings',
+        'Settings',
+        'manage_options',
+        'orb-settings',
+        'orb_render_settings_page'
+    );
 });
 
 // Register settings
@@ -24,6 +33,7 @@ add_action('admin_init', function() {
     register_setting('orb_settings_group', 'orb_minimum_fare');
     register_setting('orb_settings_group', 'orb_hourly_rate');
     register_setting('orb_settings_group', 'orb_min_hours');
+    register_setting('orb_settings_group', 'orb_currency');
 });
 
 // Register new settings
@@ -81,6 +91,7 @@ function orb_render_settings_page() {
     if (!get_option('orb_base_fare')) $missing[] = 'Base Fare';
     if (!get_option('orb_per_mile')) $missing[] = 'Per Mile Rate';
     if (!get_option('orb_minimum_fare')) $missing[] = 'Minimum Fare';
+    $currency = strtoupper(trim((string) get_option('orb_currency')));
     ?>
     <div class="wrap orb-admin-wrap">
         <div class="orb-admin-header">
@@ -179,10 +190,75 @@ function orb_render_settings_page() {
                     </div>
                     <div class="orb-section-content">
                         <div class="orb-form-grid orb-grid-2">
+                            <div class="orb-form-field orb-full-width">
+                                <label for="orb_currency" class="orb-field-label">
+                                    <i class="dashicons dashicons-admin-site-alt3"></i>
+                                    Currency
+                                </label>
+                                <select id="orb_currency" name="orb_currency" class="orb-select">
+                                    <option value="">Select Currency</option>
+                                    <option value="USD" <?php selected(get_option('orb_currency'), 'USD'); ?>>USD - US Dollar</option>
+                                    <option value="EUR" <?php selected(get_option('orb_currency'), 'EUR'); ?>>EUR - Euro</option>
+                                    <option value="GBP" <?php selected(get_option('orb_currency'), 'GBP'); ?>>GBP - British Pound</option>
+                                    <option value="CAD" <?php selected(get_option('orb_currency'), 'CAD'); ?>>CAD - Canadian Dollar</option>
+                                    <option value="AUD" <?php selected(get_option('orb_currency'), 'AUD'); ?>>AUD - Australian Dollar</option>
+                                    <option value="JPY" <?php selected(get_option('orb_currency'), 'JPY'); ?>>JPY - Japanese Yen</option>
+                                    <option value="CHF" <?php selected(get_option('orb_currency'), 'CHF'); ?>>CHF - Swiss Franc</option>
+                                    <option value="SEK" <?php selected(get_option('orb_currency'), 'SEK'); ?>>SEK - Swedish Krona</option>
+                                    <option value="NOK" <?php selected(get_option('orb_currency'), 'NOK'); ?>>NOK - Norwegian Krone</option>
+                                    <option value="DKK" <?php selected(get_option('orb_currency'), 'DKK'); ?>>DKK - Danish Krone</option>
+                                    <option value="PLN" <?php selected(get_option('orb_currency'), 'PLN'); ?>>PLN - Polish Złoty</option>
+                                    <option value="CZK" <?php selected(get_option('orb_currency'), 'CZK'); ?>>CZK - Czech Koruna</option>
+                                    <option value="HUF" <?php selected(get_option('orb_currency'), 'HUF'); ?>>HUF - Hungarian Forint</option>
+                                    <option value="BGN" <?php selected(get_option('orb_currency'), 'BGN'); ?>>BGN - Bulgarian Lev</option>
+                                    <option value="RON" <?php selected(get_option('orb_currency'), 'RON'); ?>>RON - Romanian Leu</option>
+                                    <option value="HRK" <?php selected(get_option('orb_currency'), 'HRK'); ?>>HRK - Croatian Kuna</option>
+                                    <option value="RUB" <?php selected(get_option('orb_currency'), 'RUB'); ?>>RUB - Russian Ruble</option>
+                                    <option value="TRY" <?php selected(get_option('orb_currency'), 'TRY'); ?>>TRY - Turkish Lira</option>
+                                    <option value="BRL" <?php selected(get_option('orb_currency'), 'BRL'); ?>>BRL - Brazilian Real</option>
+                                    <option value="MXN" <?php selected(get_option('orb_currency'), 'MXN'); ?>>MXN - Mexican Peso</option>
+                                    <option value="ARS" <?php selected(get_option('orb_currency'), 'ARS'); ?>>ARS - Argentine Peso</option>
+                                    <option value="CLP" <?php selected(get_option('orb_currency'), 'CLP'); ?>>CLP - Chilean Peso</option>
+                                    <option value="COP" <?php selected(get_option('orb_currency'), 'COP'); ?>>COP - Colombian Peso</option>
+                                    <option value="PEN" <?php selected(get_option('orb_currency'), 'PEN'); ?>>PEN - Peruvian Sol</option>
+                                    <option value="UYU" <?php selected(get_option('orb_currency'), 'UYU'); ?>>UYU - Uruguayan Peso</option>
+                                    <option value="VEF" <?php selected(get_option('orb_currency'), 'VEF'); ?>>VEF - Venezuelan Bolívar</option>
+                                    <option value="INR" <?php selected(get_option('orb_currency'), 'INR'); ?>>INR - Indian Rupee</option>
+                                    <option value="CNY" <?php selected(get_option('orb_currency'), 'CNY'); ?>>CNY - Chinese Yuan</option>
+                                    <option value="HKD" <?php selected(get_option('orb_currency'), 'HKD'); ?>>HKD - Hong Kong Dollar</option>
+                                    <option value="SGD" <?php selected(get_option('orb_currency'), 'SGD'); ?>>SGD - Singapore Dollar</option>
+                                    <option value="KRW" <?php selected(get_option('orb_currency'), 'KRW'); ?>>KRW - South Korean Won</option>
+                                    <option value="TWD" <?php selected(get_option('orb_currency'), 'TWD'); ?>>TWD - New Taiwan Dollar</option>
+                                    <option value="THB" <?php selected(get_option('orb_currency'), 'THB'); ?>>THB - Thai Baht</option>
+                                    <option value="MYR" <?php selected(get_option('orb_currency'), 'MYR'); ?>>MYR - Malaysian Ringgit</option>
+                                    <option value="IDR" <?php selected(get_option('orb_currency'), 'IDR'); ?>>IDR - Indonesian Rupiah</option>
+                                    <option value="PHP" <?php selected(get_option('orb_currency'), 'PHP'); ?>>PHP - Philippine Peso</option>
+                                    <option value="VND" <?php selected(get_option('orb_currency'), 'VND'); ?>>VND - Vietnamese Dong</option>
+                                    <option value="ZAR" <?php selected(get_option('orb_currency'), 'ZAR'); ?>>ZAR - South African Rand</option>
+                                    <option value="EGP" <?php selected(get_option('orb_currency'), 'EGP'); ?>>EGP - Egyptian Pound</option>
+                                    <option value="NGN" <?php selected(get_option('orb_currency'), 'NGN'); ?>>NGN - Nigerian Naira</option>
+                                    <option value="KES" <?php selected(get_option('orb_currency'), 'KES'); ?>>KES - Kenyan Shilling</option>
+                                    <option value="GHS" <?php selected(get_option('orb_currency'), 'GHS'); ?>>GHS - Ghanaian Cedi</option>
+                                    <option value="MAD" <?php selected(get_option('orb_currency'), 'MAD'); ?>>MAD - Moroccan Dirham</option>
+                                    <option value="ILS" <?php selected(get_option('orb_currency'), 'ILS'); ?>>ILS - Israeli Shekel</option>
+                                    <option value="AED" <?php selected(get_option('orb_currency'), 'AED'); ?>>AED - UAE Dirham</option>
+                                    <option value="SAR" <?php selected(get_option('orb_currency'), 'SAR'); ?>>SAR - Saudi Riyal</option>
+                                    <option value="QAR" <?php selected(get_option('orb_currency'), 'QAR'); ?>>QAR - Qatari Riyal</option>
+                                    <option value="KWD" <?php selected(get_option('orb_currency'), 'KWD'); ?>>KWD - Kuwaiti Dinar</option>
+                                    <option value="BHD" <?php selected(get_option('orb_currency'), 'BHD'); ?>>BHD - Bahraini Dinar</option>
+                                    <option value="OMR" <?php selected(get_option('orb_currency'), 'OMR'); ?>>OMR - Omani Rial</option>
+                                    <option value="JOD" <?php selected(get_option('orb_currency'), 'JOD'); ?>>JOD - Jordanian Dinar</option>
+                                    <option value="LBP" <?php selected(get_option('orb_currency'), 'LBP'); ?>>LBP - Lebanese Pound</option>
+                                    <option value="NZD" <?php selected(get_option('orb_currency'), 'NZD'); ?>>NZD - New Zealand Dollar</option>
+                                </select>
+                                <div class="orb-field-help">
+                                    Select your preferred currency for payments. All supported by Stripe.
+                                </div>
+                            </div>
                             <div class="orb-form-field">
                                 <label for="orb_base_fare" class="orb-field-label">
                                     <i class="dashicons dashicons-money"></i>
-                                    Base Fare (USD)
+                                    Base Fare
                                 </label>
                                 <input type="number" step="0.01" id="orb_base_fare" name="orb_base_fare" 
                                        value="<?php echo esc_attr(get_option('orb_base_fare')); ?>" 
@@ -195,7 +271,7 @@ function orb_render_settings_page() {
                             <div class="orb-form-field">
                                 <label for="orb_per_mile" class="orb-field-label">
                                     <i class="dashicons dashicons-chart-line"></i>
-                                    Per Mile Rate (USD)
+                                    Per Mile Rate
                                 </label>
                                 <input type="number" step="0.01" id="orb_per_mile" name="orb_per_mile" 
                                        value="<?php echo esc_attr(get_option('orb_per_mile')); ?>" 
@@ -208,7 +284,7 @@ function orb_render_settings_page() {
                             <div class="orb-form-field">
                                 <label for="orb_minimum_fare" class="orb-field-label">
                                     <i class="dashicons dashicons-shield"></i>
-                                    Minimum Fare (USD)
+                                    Minimum Fare
                                 </label>
                                 <input type="number" step="0.01" id="orb_minimum_fare" name="orb_minimum_fare" 
                                        value="<?php echo esc_attr(get_option('orb_minimum_fare')); ?>" 
@@ -221,7 +297,7 @@ function orb_render_settings_page() {
                             <div class="orb-form-field">
                                 <label for="orb_hourly_rate" class="orb-field-label">
                                     <i class="dashicons dashicons-clock"></i>
-                                    Hourly Rate (USD)
+                                    Hourly Rate
                                 </label>
                                 <input type="number" step="0.01" id="orb_hourly_rate" name="orb_hourly_rate" 
                                        value="<?php echo esc_attr(get_option('orb_hourly_rate')); ?>" 
@@ -485,7 +561,7 @@ function orb_render_settings_page() {
                                     <i class="dashicons dashicons-money"></i>
                                     Base Fare
                                 </div>
-                                <div class="orb-fare-value">$<?php echo esc_html(get_option('orb_base_fare') ?: '0.00'); ?></div>
+                                <div class="orb-fare-value"><?php echo esc_html(number_format((float)(get_option('orb_base_fare') ?: 0), 2)) . ($currency ? ' ' . esc_html($currency) : ''); ?></div>
                                 <div class="orb-fare-desc">First 10 miles</div>
                             </div>
                             
@@ -494,7 +570,7 @@ function orb_render_settings_page() {
                                     <i class="dashicons dashicons-chart-line"></i>
                                     Per Mile Rate
                                 </div>
-                                <div class="orb-fare-value">$<?php echo esc_html(get_option('orb_per_mile') ?: '0.00'); ?></div>
+                                <div class="orb-fare-value"><?php echo esc_html(number_format((float)(get_option('orb_per_mile') ?: 0), 2)) . ($currency ? ' ' . esc_html($currency) : ''); ?></div>
                                 <div class="orb-fare-desc">After 10 miles</div>
                             </div>
                             
@@ -503,7 +579,7 @@ function orb_render_settings_page() {
                                     <i class="dashicons dashicons-shield"></i>
                                     Minimum Fare
                                 </div>
-                                <div class="orb-fare-value">$<?php echo esc_html(get_option('orb_minimum_fare') ?: '0.00'); ?></div>
+                                <div class="orb-fare-value"><?php echo esc_html(number_format((float)(get_option('orb_minimum_fare') ?: 0), 2)) . ($currency ? ' ' . esc_html($currency) : ''); ?></div>
                                 <div class="orb-fare-desc">Lowest charge</div>
                             </div>
                             
@@ -512,10 +588,11 @@ function orb_render_settings_page() {
                                     <i class="dashicons dashicons-location"></i>
                                     15-Mile Trip
                                 </div>
-                                <div class="orb-fare-value">$<?php 
+                                <div class="orb-fare-value"><?php 
                                     $base_fare = floatval(get_option('orb_base_fare') ?: 0);
                                     $per_mile = floatval(get_option('orb_per_mile') ?: 0);
-                                    echo esc_html($base_fare + (5 * $per_mile)); 
+                                    $example = $base_fare + (5 * $per_mile);
+                                    echo esc_html(number_format($example, 2)) . ($currency ? ' ' . esc_html($currency) : ''); 
                                 ?></div>
                                 <div class="orb-fare-desc">Example calculation</div>
                             </div>
@@ -542,10 +619,10 @@ function orb_render_settings_page() {
     }
     
     .orb-admin-header {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: #065ab8;
         color: white;
         padding: 2rem;
-        border-radius: 12px;
+        border-radius: 2px;
         margin-bottom: 2rem;
         box-shadow: 0 4px 20px rgba(0,0,0,0.1);
     }
@@ -558,6 +635,7 @@ function orb_render_settings_page() {
     }
     
     .orb-admin-title h1 {
+        color: white;
         margin: 0;
         font-size: 2rem;
         font-weight: 600;
@@ -617,11 +695,11 @@ function orb_render_settings_page() {
     
     .orb-admin-section {
         background: white;
-        border-radius: 12px;
+        border-radius: 4px;
         box-shadow: 0 2px 12px rgba(0,0,0,0.08);
         margin-bottom: 2rem;
         overflow: hidden;
-        border: 1px solid #e1e5e9;
+        border: 4px solid #e1e5e9;
     }
     
     .orb-section-header {
@@ -636,8 +714,8 @@ function orb_render_settings_page() {
     .orb-section-icon {
         width: 48px;
         height: 48px;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        border-radius: 12px;
+        background: #065ab8;
+        border-radius: 4px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -691,7 +769,7 @@ function orb_render_settings_page() {
     }
     
     .orb-field-label i {
-        color: #667eea;
+        color: #065ab8;
         font-size: 1rem;
     }
     
@@ -706,8 +784,8 @@ function orb_render_settings_page() {
     
     .orb-input:focus, .orb-textarea:focus, .orb-select:focus {
         outline: none;
-        border-color: #667eea;
-        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        border-color: #065ab8;
+        box-shadow: 0 0 0 3px rgba(6, 90, 184, 0.1);
     }
     
     .orb-textarea {
@@ -732,7 +810,7 @@ function orb_render_settings_page() {
     }
     
     .orb-field-help a {
-        color: #667eea;
+        color: #065ab8;
         text-decoration: none;
     }
     
@@ -797,9 +875,9 @@ function orb_render_settings_page() {
     }
     
     .orb-fare-example {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: #065ab8;
         color: white;
-        border-color: #667eea;
+        border-color: #065ab8;
     }
     
     .orb-fare-label {
@@ -836,9 +914,9 @@ function orb_render_settings_page() {
         text-align: center;
         padding: 2rem;
         background: white;
-        border-radius: 12px;
+        border-radius: 4px;
         box-shadow: 0 2px 12px rgba(0,0,0,0.08);
-        border: 1px solid #e1e5e9;
+        border: 4px solid #e1e5e9;
     }
     
     .orb-button {
@@ -856,13 +934,13 @@ function orb_render_settings_page() {
     }
     
     .orb-button-primary {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: #065ab8;
         color: white;
     }
     
     .orb-button-primary:hover {
         transform: translateY(-1px);
-        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        box-shadow: 0 4px 12px rgba(6, 90, 184, 0.3);
     }
     
     .orb-button-secondary {
