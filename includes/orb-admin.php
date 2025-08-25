@@ -185,8 +185,8 @@ function orb_render_settings_page() {
                                     Base Fare (USD)
                                 </label>
                                 <input type="number" step="0.01" id="orb_base_fare" name="orb_base_fare" 
-                                       value="<?php echo esc_attr(get_option('orb_base_fare', '55')); ?>" 
-                                       class="orb-input" placeholder="55.00">
+                                       value="<?php echo esc_attr(get_option('orb_base_fare')); ?>" 
+                                       class="orb-input" placeholder="Enter base fare">
                                 <div class="orb-field-help">
                                     Minimum fare for the first 10 miles
                                 </div>
@@ -198,8 +198,8 @@ function orb_render_settings_page() {
                                     Per Mile Rate (USD)
                                 </label>
                                 <input type="number" step="0.01" id="orb_per_mile" name="orb_per_mile" 
-                                       value="<?php echo esc_attr(get_option('orb_per_mile', '3.5')); ?>" 
-                                       class="orb-input" placeholder="3.50">
+                                       value="<?php echo esc_attr(get_option('orb_per_mile')); ?>" 
+                                       class="orb-input" placeholder="Enter per mile rate">
                                 <div class="orb-field-help">
                                     Rate for each mile after the first 10 miles
                                 </div>
@@ -211,8 +211,8 @@ function orb_render_settings_page() {
                                     Minimum Fare (USD)
                                 </label>
                                 <input type="number" step="0.01" id="orb_minimum_fare" name="orb_minimum_fare" 
-                                       value="<?php echo esc_attr(get_option('orb_minimum_fare', '55')); ?>" 
-                                       class="orb-input" placeholder="55.00">
+                                       value="<?php echo esc_attr(get_option('orb_minimum_fare')); ?>" 
+                                       class="orb-input" placeholder="Enter minimum fare">
                                 <div class="orb-field-help">
                                     The lowest fare a customer can be charged
                                 </div>
@@ -224,8 +224,8 @@ function orb_render_settings_page() {
                                     Hourly Rate (USD)
                                 </label>
                                 <input type="number" step="0.01" id="orb_hourly_rate" name="orb_hourly_rate" 
-                                       value="<?php echo esc_attr(get_option('orb_hourly_rate', '75')); ?>" 
-                                       class="orb-input" placeholder="75.00">
+                                       value="<?php echo esc_attr(get_option('orb_hourly_rate')); ?>" 
+                                       class="orb-input" placeholder="Enter hourly rate">
                                 <div class="orb-field-help">
                                     For hourly bookings (e.g., tours)
                                 </div>
@@ -237,8 +237,8 @@ function orb_render_settings_page() {
                                     Minimum Hours (for Hourly)
                                 </label>
                                 <input type="number" step="1" id="orb_min_hours" name="orb_min_hours" 
-                                       value="<?php echo esc_attr(get_option('orb_min_hours', '4')); ?>" 
-                                       class="orb-input" placeholder="4">
+                                       value="<?php echo esc_attr(get_option('orb_min_hours')); ?>" 
+                                       class="orb-input" placeholder="Enter minimum hours">
                                 <div class="orb-field-help">
                                     Minimum hours required for hourly bookings
                                 </div>
@@ -265,8 +265,8 @@ function orb_render_settings_page() {
                                     Form Title
                                 </label>
                                 <input type="text" id="orb_form_title" name="orb_form_title" 
-                                       value="<?php echo esc_attr(get_option('orb_form_title', 'Book Your Ride')); ?>" 
-                                       class="orb-input" placeholder="Book Your Ride">
+                                       value="<?php echo esc_attr(get_option('orb_form_title')); ?>" 
+                                       class="orb-input" placeholder="Enter form title">
                                 <div class="orb-field-help">
                                     Heading shown at the top of the booking form
                                 </div>
@@ -278,8 +278,8 @@ function orb_render_settings_page() {
                                     Name Label
                                 </label>
                                 <input type="text" id="orb_label_name" name="orb_label_name" 
-                                       value="<?php echo esc_attr(get_option('orb_label_name', 'Full Name')); ?>" 
-                                       class="orb-input" placeholder="Full Name">
+                                       value="<?php echo esc_attr(get_option('orb_label_name')); ?>" 
+                                       class="orb-input" placeholder="Enter name label">
                                 <div class="orb-field-help">
                                     Label for the name field
                                 </div>
@@ -291,8 +291,8 @@ function orb_render_settings_page() {
                                     Email Label
                                 </label>
                                 <input type="text" id="orb_label_email" name="orb_label_email" 
-                                       value="<?php echo esc_attr(get_option('orb_label_email', 'Email')); ?>" 
-                                       class="orb-input" placeholder="Email">
+                                       value="<?php echo esc_attr(get_option('orb_label_email')); ?>" 
+                                       class="orb-input" placeholder="Enter email label">
                                 <div class="orb-field-help">
                                     Label for the email field
                                 </div>
@@ -304,8 +304,8 @@ function orb_render_settings_page() {
                                     Phone Label
                                 </label>
                                 <input type="text" id="orb_label_phone" name="orb_label_phone" 
-                                       value="<?php echo esc_attr(get_option('orb_label_phone', 'Phone')); ?>" 
-                                       class="orb-input" placeholder="Phone">
+                                       value="<?php echo esc_attr(get_option('orb_label_phone')); ?>" 
+                                       class="orb-input" placeholder="Enter phone label">
                                 <div class="orb-field-help">
                                     Label for the phone field
                                 </div>
@@ -317,8 +317,8 @@ function orb_render_settings_page() {
                                     Pickup Address Label
                                 </label>
                                 <input type="text" id="orb_label_pickup" name="orb_label_pickup" 
-                                       value="<?php echo esc_attr(get_option('orb_label_pickup', 'Pickup Address')); ?>" 
-                                       class="orb-input" placeholder="Pickup Address">
+                                       value="<?php echo esc_attr(get_option('orb_label_pickup')); ?>" 
+                                       class="orb-input" placeholder="Enter pickup label">
                                 <div class="orb-field-help">
                                     Label for the pickup address field
                                 </div>
@@ -330,8 +330,8 @@ function orb_render_settings_page() {
                                     Dropoff Address Label
                                 </label>
                                 <input type="text" id="orb_label_dropoff" name="orb_label_dropoff" 
-                                       value="<?php echo esc_attr(get_option('orb_label_dropoff', 'Dropoff Address')); ?>" 
-                                       class="orb-input" placeholder="Dropoff Address">
+                                       value="<?php echo esc_attr(get_option('orb_label_dropoff')); ?>" 
+                                       class="orb-input" placeholder="Enter dropoff label">
                                 <div class="orb-field-help">
                                     Label for the dropoff address field
                                 </div>
@@ -343,8 +343,8 @@ function orb_render_settings_page() {
                                     Date Label
                                 </label>
                                 <input type="text" id="orb_label_date" name="orb_label_date" 
-                                       value="<?php echo esc_attr(get_option('orb_label_date', 'Pickup Date')); ?>" 
-                                       class="orb-input" placeholder="Pickup Date">
+                                       value="<?php echo esc_attr(get_option('orb_label_date')); ?>" 
+                                       class="orb-input" placeholder="Enter date label">
                                 <div class="orb-field-help">
                                     Label for the date field
                                 </div>
@@ -356,8 +356,8 @@ function orb_render_settings_page() {
                                     Time Label
                                 </label>
                                 <input type="text" id="orb_label_time" name="orb_label_time" 
-                                       value="<?php echo esc_attr(get_option('orb_label_time', 'Pickup Time')); ?>" 
-                                       class="orb-input" placeholder="Pickup Time">
+                                       value="<?php echo esc_attr(get_option('orb_label_time')); ?>" 
+                                       class="orb-input" placeholder="Enter time label">
                                 <div class="orb-field-help">
                                     Label for the time field
                                 </div>
@@ -369,8 +369,8 @@ function orb_render_settings_page() {
                                     Button Text
                                 </label>
                                 <input type="text" id="orb_button_text" name="orb_button_text" 
-                                       value="<?php echo esc_attr(get_option('orb_button_text', 'Book & Pay')); ?>" 
-                                       class="orb-input" placeholder="Book & Pay">
+                                       value="<?php echo esc_attr(get_option('orb_button_text')); ?>" 
+                                       class="orb-input" placeholder="Enter button text">
                                 <div class="orb-field-help">
                                     Text for the submit button
                                 </div>
@@ -382,8 +382,8 @@ function orb_render_settings_page() {
                                     Success Message
                                 </label>
                                 <input type="text" id="orb_success_message" name="orb_success_message" 
-                                       value="<?php echo esc_attr(get_option('orb_success_message', 'Booking successful! Redirecting to payment...')); ?>" 
-                                       class="orb-input" placeholder="Booking successful! Redirecting to payment...">
+                                       value="<?php echo esc_attr(get_option('orb_success_message')); ?>" 
+                                       class="orb-input" placeholder="Enter success message">
                                 <div class="orb-field-help">
                                     Message shown after successful booking/payment
                                 </div>
@@ -395,8 +395,8 @@ function orb_render_settings_page() {
                                     Cancel Message
                                 </label>
                                 <input type="text" id="orb_cancel_message" name="orb_cancel_message" 
-                                       value="<?php echo esc_attr(get_option('orb_cancel_message', 'Booking canceled. Please try again.')); ?>" 
-                                       class="orb-input" placeholder="Booking canceled. Please try again.">
+                                       value="<?php echo esc_attr(get_option('orb_cancel_message')); ?>" 
+                                       class="orb-input" placeholder="Enter cancel message">
                                 <div class="orb-field-help">
                                     Message shown if the booking/payment is canceled
                                 </div>
@@ -424,7 +424,7 @@ function orb_render_settings_page() {
                                     Primary Color
                                 </label>
                                 <input type="color" id="orb_primary_color" name="orb_primary_color" 
-                                       value="<?php echo esc_attr(get_option('orb_primary_color', '#635bff')); ?>" 
+                                       value="<?php echo esc_attr(get_option('orb_primary_color')); ?>" 
                                        class="orb-color-input">
                                 <div class="orb-field-help">
                                     Primary color for buttons and highlights
@@ -438,7 +438,7 @@ function orb_render_settings_page() {
                                 </label>
                                 <select id="orb_button_style" name="orb_button_style" class="orb-select">
                                     <?php $styles = ['solid' => 'Solid', 'outline' => 'Outline', 'rounded' => 'Rounded'];
-                                    $current = get_option('orb_button_style', 'solid');
+                                    $current = get_option('orb_button_style');
                                     foreach ($styles as $val => $label) echo '<option value="' . esc_attr($val) . '"' . selected($current, $val, false) . '>' . esc_html($label) . '</option>'; ?>
                                 </select>
                                 <div class="orb-field-help">
@@ -453,7 +453,7 @@ function orb_render_settings_page() {
                                 </label>
                                 <div class="orb-logo-upload">
                                     <input type="text" id="orb_logo" name="orb_logo" 
-                                           value="<?php echo esc_attr(get_option('orb_logo', '')); ?>" 
+                                           value="<?php echo esc_attr(get_option('orb_logo')); ?>" 
                                            class="orb-input" placeholder="Logo URL or upload below">
                                     <button type="button" class="orb-button orb-button-secondary" id="orb_logo_upload">Upload</button>
                                 </div>
@@ -485,7 +485,7 @@ function orb_render_settings_page() {
                                     <i class="dashicons dashicons-money"></i>
                                     Base Fare
                                 </div>
-                                <div class="orb-fare-value">$<?php echo esc_html(get_option('orb_base_fare', '55')); ?></div>
+                                <div class="orb-fare-value">$<?php echo esc_html(get_option('orb_base_fare') ?: '0.00'); ?></div>
                                 <div class="orb-fare-desc">First 10 miles</div>
                             </div>
                             
@@ -494,7 +494,7 @@ function orb_render_settings_page() {
                                     <i class="dashicons dashicons-chart-line"></i>
                                     Per Mile Rate
                                 </div>
-                                <div class="orb-fare-value">$<?php echo esc_html(get_option('orb_per_mile', '3.5')); ?></div>
+                                <div class="orb-fare-value">$<?php echo esc_html(get_option('orb_per_mile') ?: '0.00'); ?></div>
                                 <div class="orb-fare-desc">After 10 miles</div>
                             </div>
                             
@@ -503,7 +503,7 @@ function orb_render_settings_page() {
                                     <i class="dashicons dashicons-shield"></i>
                                     Minimum Fare
                                 </div>
-                                <div class="orb-fare-value">$<?php echo esc_html(get_option('orb_minimum_fare', '55')); ?></div>
+                                <div class="orb-fare-value">$<?php echo esc_html(get_option('orb_minimum_fare') ?: '0.00'); ?></div>
                                 <div class="orb-fare-desc">Lowest charge</div>
                             </div>
                             
@@ -512,7 +512,11 @@ function orb_render_settings_page() {
                                     <i class="dashicons dashicons-location"></i>
                                     15-Mile Trip
                                 </div>
-                                <div class="orb-fare-value">$<?php echo esc_html(get_option('orb_base_fare', '55') + (5 * get_option('orb_per_mile', '3.5'))); ?></div>
+                                <div class="orb-fare-value">$<?php 
+                                    $base_fare = floatval(get_option('orb_base_fare') ?: 0);
+                                    $per_mile = floatval(get_option('orb_per_mile') ?: 0);
+                                    echo esc_html($base_fare + (5 * $per_mile)); 
+                                ?></div>
                                 <div class="orb-fare-desc">Example calculation</div>
                             </div>
                         </div>

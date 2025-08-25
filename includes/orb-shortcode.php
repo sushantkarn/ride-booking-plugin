@@ -2,25 +2,43 @@
 if (!defined('ABSPATH')) exit;
 
 add_shortcode('online_ride_booking_form', function($atts) {
-    $map_api_key = esc_attr(get_option('orb_map_api_key'));
-    $base_fare = floatval(get_option('orb_base_fare', '55'));
-    $per_mile = floatval(get_option('orb_per_mile', '3.5'));
-    $minimum_fare = floatval(get_option('orb_minimum_fare', '55'));
-    $hourly_rate = floatval(get_option('orb_hourly_rate', '75'));
-    $min_hours = intval(get_option('orb_min_hours', '4'));
+    // Check for required settings
+    $map_api_key = get_option('orb_map_api_key');
+    $stripe_publishable_key = get_option('orb_stripe_publishable_key');
+    $stripe_secret_key = get_option('orb_stripe_secret_key');
+    $base_fare = get_option('orb_base_fare');
+    $per_mile = get_option('orb_per_mile');
+    $minimum_fare = get_option('orb_minimum_fare');
+    
+    // Show configuration message if required settings are missing
+    if (empty($map_api_key) || empty($stripe_publishable_key) || empty($stripe_secret_key) || 
+        empty($base_fare) || empty($per_mile) || empty($minimum_fare)) {
+        return '<div style="padding: 20px; background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 8px; text-align: center;">
+            <h3>Plugin Configuration Required</h3>
+            <p>Please configure the Online Ride Booking plugin settings in the WordPress admin panel before using this shortcode.</p>
+            <p><strong>Required:</strong> Google Maps API Key, Stripe Keys, Base Fare, Per Mile Rate, and Minimum Fare</p>
+        </div>';
+    }
+    
+    $map_api_key = esc_attr($map_api_key);
+    $base_fare = floatval($base_fare);
+    $per_mile = floatval($per_mile);
+    $minimum_fare = floatval($minimum_fare);
+    $hourly_rate = floatval(get_option('orb_hourly_rate') ?: 0);
+    $min_hours = intval(get_option('orb_min_hours') ?: 0);
     
     // Get customizable labels
-    $form_title = get_option('orb_form_title', 'Book Your Ride');
-    $label_name = get_option('orb_label_name', 'Full Name');
-    $label_email = get_option('orb_label_email', 'Email');
-    $label_phone = get_option('orb_label_phone', 'Phone');
-    $label_pickup = get_option('orb_label_pickup', 'Pickup Address');
-    $label_dropoff = get_option('orb_label_dropoff', 'Dropoff Address');
-    $label_date = get_option('orb_label_date', 'Pickup Date');
-    $label_time = get_option('orb_label_time', 'Pickup Time');
-    $button_text = get_option('orb_button_text', 'Book & Pay');
+    $form_title = get_option('orb_form_title') ?: 'Book Your Ride';
+    $label_name = get_option('orb_label_name') ?: 'Full Name';
+    $label_email = get_option('orb_label_email') ?: 'Email';
+    $label_phone = get_option('orb_label_phone') ?: 'Phone';
+    $label_pickup = get_option('orb_label_pickup') ?: 'Pickup Address';
+    $label_dropoff = get_option('orb_label_dropoff') ?: 'Dropoff Address';
+    $label_date = get_option('orb_label_date') ?: 'Pickup Date';
+    $label_time = get_option('orb_label_time') ?: 'Pickup Time';
+    $button_text = get_option('orb_button_text') ?: 'Book & Pay';
     $logo = get_option('orb_logo', '');
-    $primary_color = get_option('orb_primary_color', '#635bff');
+    $primary_color = get_option('orb_primary_color') ?: '#635bff';
     
     ob_start();
     ?>
@@ -141,6 +159,7 @@ add_shortcode('online_ride_booking_form', function($atts) {
             
             <input type="hidden" name="calculated_distance" id="orb-distance">
             <input type="hidden" name="calculated_fare" id="orb-fare">
+            <input type="hidden" name="orb_nonce" value="<?php echo wp_create_nonce('orb_booking_nonce'); ?>">
             
             <!-- Submit Button -->
             <div class="orb-submit-section">
@@ -162,9 +181,9 @@ add_shortcode('online_ride_booking_form', function($atts) {
     <script src="https://maps.googleapis.com/maps/api/js?key=<?php echo $map_api_key; ?>&libraries=places"></script>
     <script>
     let map, directionsService, directionsRenderer, pickupMarker, dropoffMarker, pickupAutocomplete, dropoffAutocomplete;
-    let baseFare = <?php echo $base_fare; ?>;
-    let perMile = <?php echo $per_mile; ?>;
-    let minFare = <?php echo $minimum_fare; ?>;
+    let baseFare = <?php echo $base_fare ?: 0; ?>;
+    let perMile = <?php echo $per_mile ?: 0; ?>;
+    let minFare = <?php echo $minimum_fare ?: 0; ?>;
     let userLocation = null;
     
     function formatFare(fare) { return '$' + fare.toFixed(2); }
@@ -1529,6 +1548,17 @@ add_shortcode('online_ride_booking_form', function($atts) {
 add_action('wp_ajax_orb_process_booking', 'orb_process_booking');
 add_action('wp_ajax_nopriv_orb_process_booking', 'orb_process_booking');
 function orb_process_booking() {
+    // Verify nonce for security
+    if (!wp_verify_nonce($_POST['orb_nonce'] ?? '', 'orb_booking_nonce')) {
+        wp_send_json([ 'success' => false, 'message' => 'Security check failed. Please refresh the page and try again.' ]);
+    }
+    
+    // Check for required plugin settings
+    $stripe_secret_key = get_option('orb_stripe_secret_key');
+    if (empty($stripe_secret_key)) {
+        wp_send_json([ 'success' => false, 'message' => 'Plugin not configured. Please set up Stripe API keys in the admin panel.' ]);
+    }
+    
     // Validate and sanitize input
     $name = sanitize_text_field($_POST['name'] ?? '');
     $email = sanitize_email($_POST['email'] ?? '');
@@ -1542,9 +1572,10 @@ function orb_process_booking() {
     if (!$name || !$email || !$phone || !$pickup_address || !$dropoff_address || !$pickup_date || !$pickup_time || $distance <= 0 || $fare <= 0) {
         wp_send_json([ 'success' => false, 'message' => 'Please fill all fields and select valid locations.' ]);
     }
+    
     // Stripe integration
     require_once ORB_PLUGIN_DIR . 'stripe-php/init.php';
-    \Stripe\Stripe::setApiKey(get_option('orb_stripe_secret_key'));
+    \Stripe\Stripe::setApiKey($stripe_secret_key);
     try {
         $session = \Stripe\Checkout\Session::create([
             'payment_method_types' => ['card'],

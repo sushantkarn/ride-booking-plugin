@@ -22,6 +22,22 @@ A flexible ride booking and payment system for WordPress with Stripe and Google 
 - Modern responsive design
 - Real-time route preview
 - Customizable form labels and styling
+- Security features (nonce verification, input sanitization)
 
-== Developer ==
-Sushant Karn - https://sushantkarn.info.np/
+== Requirements ==
+- WordPress 5.0 or higher
+- PHP 7.4 or higher
+- Google Maps API key
+- Stripe account and API keys
+
+== Security ==
+- All inputs are properly sanitized
+- Output is properly escaped
+- Nonce verification for AJAX requests
+- Configuration validation before form display
+
+== Troubleshooting ==
+- If the form doesn't appear, check that all required settings are configured
+- Ensure your Google Maps API key has the necessary permissions
+- Verify your Stripe keys are correct and active
+- Check browser console for JavaScript errors
